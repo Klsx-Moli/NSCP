@@ -1232,9 +1232,6 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
     'section.glossary': {
         'es': 'Glosario', 'en': 'Glossary', 'fr': 'Glossaire', 'de': 'Glossar', 'ru': 'Глоссарий', 'ko': '용어집', 'zh': '术语表',
     },
-    'mode.advanced.title': {
-        'es': 'Modo Avanzable — Secciones editables', 'en': 'Advanced Mode — Editable sections', 'fr': 'Mode avancé — Sections éditables', 'de': 'Erweiterter Modus — Bearbeitbare Abschnitte', 'ru': 'Расширенный режим — Редактируемые разделы', 'ko': '고급 모드 — 편집 가능한 섹션', 'zh': '高级模式 — 可编辑章节',
-    },
     'mode.advanced.subtitle': {
         'es': 'Edita cada seccion individualmente o escribe tu prompt informal.', 'en': 'Edit each section individually or write your informal prompt.', 'fr': 'Modifiez chaque section individuellement ou rédigez votre prompt informel.', 'de': 'Bearbeiten Sie jeden Abschnitt einzeln oder schreiben Sie Ihren informellen Prompt.', 'ru': 'Редактируйте каждый раздел отдельно или напишите неформальный промпт.', 'ko': '각 섹션을 개별적으로 편집하거나 비공식 프롬프트를 작성하세요.', 'zh': '单独编辑每个章节或编写非正式提示词。',
     },
