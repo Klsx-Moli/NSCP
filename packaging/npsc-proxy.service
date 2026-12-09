@@ -1,0 +1,40 @@
+# Unidad systemd de USUARIO para el proxy de compactacion de NSCP.
+#
+# Instalacion (sin sudo):
+#   mkdir -p ~/.config/systemd/user
+#   cp packaging/npsc-proxy.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now npsc-proxy.service
+#   journalctl --user -u npsc-proxy -f
+#
+# Ajusta ExecStart si instalaste NSCP en otro entorno o quieres resumen local:
+#   ExecStart=%h/.local/bin/npsc-proxy --level safe --num-ctx 8192 \
+#       --summarizer ollama --summarizer-model qwen3.5:4b-q4_K_M \
+#       --cache %h/.local/state/nscp/summary-cache.db
+#
+# Requiere que Ollama escuche en 127.0.0.1:11434 (valor por defecto).
+# El proxy solo escucha en loopback; no lo expongas a la red sin TLS y auth.
+
+[Unit]
+Description=NSCP compaction proxy (Ollama-compatible)
+Documentation=file:%h/.local/share/NSCP/docs/CONTEXT_COMPACTION_PROXY.md
+After=network.target ollama.service
+Wants=ollama.service
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/npsc-proxy --level safe --num-ctx 8192 --quiet
+Restart=on-failure
+RestartSec=3
+# Estado: cache de resumenes y, si se usa, volcado de turnos grandes.
+StateDirectory=nscp
+# Endurecimiento basico; el proxy no necesita privilegios ni red saliente.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%S/nscp
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=default.target

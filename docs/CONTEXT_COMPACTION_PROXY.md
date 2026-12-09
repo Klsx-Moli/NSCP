@@ -75,6 +75,19 @@ mismo bloque intermedio se resume en cada turno. Con cache, la clave es el hash
 de (nivel, modelo, version del prompt, rol+contenido de cada turno): un cambio
 de un caracter invalida la entrada.
 
+### Como servicio de usuario (systemd)
+
+```bash
+mkdir -p ~/.config/systemd/user
+cp packaging/npsc-proxy.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now npsc-proxy
+journalctl --user -u npsc-proxy -f
+```
+
+La unidad de ejemplo usa `--quiet`, `StateDirectory=nscp` y `ProtectHome=read-only`
+con `ReadWritePaths=%S/nscp`: el proxy solo escribe en su directorio de estado.
+
 ## Apuntar el cliente al proxy
 
 | Cliente | Ajuste |
