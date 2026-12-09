@@ -133,6 +133,7 @@ def verify_compaction(history, messages, report, storage_dir=None, tokenizer=Non
     if code_lost:
         out["critical_losses"].append("missing_code_block")
     ded = 40 * ("missing_pinned" in out["critical_losses"]) + 40 * ("missing_recent" in out["critical_losses"])
+    ded += 35 * ("missing_or_modified_user_turn" in out["critical_losses"])
     ded += min(60, 20 * code_lost) + round((1 - out["fact_retention"]) * 60)
     out["score"] = max(0, 100 - ded)
     # Every original user message is protected in strict mode, not just known
@@ -163,11 +164,17 @@ def evaluate_gate(vreport, policy=None):
 
 
 def compact_with_gate(history, num_ctx, level=None, summarizer=None, storage_dir=None,
-                      tokenizer=None, strict=True, policy=None):
+                      tokenizer=None, strict=True, policy=None, protect_users=None):
     """Compacta, verifica y aplica la compuerta. Con strict: si falla, reintenta con
-    truncado determinista (sin resumen); si tambien falla, lanza CompactionBlocked."""
+    truncado determinista (sin resumen); si tambien falla, lanza CompactionBlocked.
+
+    `protect_users` desacopla la politica de turnos de usuario de la compuerta:
+    por defecto sigue a `strict` (comportamiento historico); el proxy lo fija en
+    True para conservar cada turno de usuario aunque la compuerta sea advisory.
+    """
+    protect = strict if protect_users is None else bool(protect_users)
     msgs, rep = compact_history(history, num_ctx, level, summarizer, storage_dir, tokenizer,
-                                protect_users=strict)
+                                protect_users=protect)
     ver = verify_compaction(history, msgs, rep, storage_dir, tokenizer)
     ok, reasons = evaluate_gate(ver, policy)
     rep["verification"] = {**ver, "strict_requested": bool(strict), "gate_reasons": reasons,
@@ -176,7 +183,7 @@ def compact_with_gate(history, num_ctx, level=None, summarizer=None, storage_dir
         return msgs, rep
     if summarizer is not None:
         msgs2, rep2 = compact_history(history, num_ctx, level, None, storage_dir, tokenizer,
-                                      protect_users=True)
+                                      protect_users=protect)
         ver2 = verify_compaction(history, msgs2, rep2, storage_dir, tokenizer)
         ok2, reasons2 = evaluate_gate(ver2, policy)
         rep2["verification"] = {**ver2, "strict_requested": True, "gate_reasons": reasons2,

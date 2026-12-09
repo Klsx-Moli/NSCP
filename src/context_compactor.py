@@ -155,7 +155,13 @@ def compact_history(history: Sequence, num_ctx: int, level=None,
     if budget < 100:
         raise ValueError("Ventana insuficiente: instrucciones fijadas + turnos recientes no caben en num_ctx.")
 
-    summary, summarized, dropped, code_kept, code_dropped = None, 0, 0, 0, 0
+    summary, summarized, dropped = None, 0, 0
+    # Sin recorte de presupuesto todos los turnos intermedios se conservan,
+    # incluidos los de codigo: el informe debe reflejarlo, no dejarlo a cero.
+    code_kept = sum(1 for v in middle if has_code(v))
+    code_dropped = 0
+    user_idx = [i for i, v in enumerate(middle) if v.role == "user"]
+    user_kept = len(user_idx)
     middle_kept = list(middle)
     if middle and sum(v.token_count for v in middle) > budget:
         code_idx = [i for i, v in enumerate(middle) if has_code(v)]
@@ -177,6 +183,7 @@ def compact_history(history: Sequence, num_ctx: int, level=None,
             else:
                 dropped += 1
         code_kept = sum(i in keep for i in code_idx)
+        user_kept = sum(i in keep for i in user_idx)
         remaining = budget - used
         prose = [middle[i] for i in prose_idx]
         if summarizer and prose and remaining > 0 and (not protect_users or reserve > 0):
@@ -202,5 +209,7 @@ def compact_history(history: Sequence, num_ctx: int, level=None,
         raise ValueError("Contexto ensamblado excede el presupuesto")
     actions = {"offloaded": offloaded, "summarized_turns": summarized, "dropped_turns": dropped,
                "kept_recent": len(recent), "pinned": len(pinned), "middle_kept": len(middle_kept),
-               "code_turns_kept": code_kept, "code_turns_dropped": code_dropped}
+               "code_turns_kept": code_kept, "code_turns_dropped": code_dropped,
+               "user_turns_kept": user_kept,
+               "user_turns_dropped": len(user_idx) - user_kept}
     return messages, _report(policy, num_ctx, before, after, True, actions)

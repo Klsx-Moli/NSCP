@@ -1,6 +1,6 @@
 # Compactor de contexto conversacional (Hermes)
 
-> Estado: **v1** en `feature/context-compactor`. Complementario a NSCP: NSCP comprime la peticion (hacia adentro); este modulo comprime la historia acumulada de una conversacion con Hermes (hacia atras).
+> Estado: **v3** en `feature/context-compactor`. Complementario a NSCP: NSCP comprime la peticion (hacia adentro); este modulo comprime la historia acumulada de una conversacion con Hermes (hacia atras). El servicio HTTP compatible con Ollama se documenta en [`CONTEXT_COMPACTION_PROXY.md`](CONTEXT_COMPACTION_PROXY.md).
 
 ## Problema
 
@@ -71,8 +71,20 @@ Estado de verificacion previa a la PR: los 26 tests de estas 4 suites pasaron en
 - **YELLOW**: `aggressive` o resumir prosa critica puede degradar el seguimiento de instrucciones; Hermes debe quedarse en `safe` hasta la verificacion semantica de v2.
 - **UNRESOLVED**: el `num_ctx` real se fija tras el diagnostico local (`ollama show`).
 
+## Informe de acciones
+
+`report["actions"]` declara exactamente que paso con cada turno intermedio:
+`offloaded`, `summarized_turns`, `dropped_turns`, `code_turns_kept`,
+`code_turns_dropped`, `user_turns_kept`, `user_turns_dropped`. Si el recorte no
+se aplica (todo cabe tras el offload), los contadores de conservados reflejan la
+realidad: no se dejan a cero.
+
+`compact_with_gate(..., protect_users=...)` desacopla la politica de turnos de
+usuario de la compuerta: el proxy la fija en `True` para conservar cada turno de
+usuario aunque la compuerta sea advisory.
+
 ## Roadmap
 
-- v2: integrar `context_loss_verifier` y el modo `--strict` como puerta de la compresion; proteger codigo tambien en el resumen; CLI `npsc compact`.
-- v3: proxy compatible con la API de Ollama en `localhost:11435` (cabecera `X-NSCP-Compaction`); pestana GUI.
-- v4: plugin opcional LLMLingua-2 para prosa larga (nunca codigo).
+- v2 (hecho): `context_loss_verifier` + `--strict` como puerta; proteccion de codigo; CLI `npsc compact`.
+- v3 (hecho): proxy compatible con la API de Ollama en `127.0.0.1:11435` (cabeceras `X-NSCP-Compaction*`), cache content-addressed de resumenes (`compaction_summary_cache.py`) y endpoints `/nscp/status` y `/nscp/report`.
+- v4: digest extractivo determinista de turnos de usuario descartados; plugin opcional LLMLingua-2 para prosa larga (nunca codigo); pestana GUI con `/nscp/status`.
