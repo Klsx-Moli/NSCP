@@ -155,9 +155,11 @@ recuentos, acciones, digests y motivos, no texto del prompt.
 
 1. `num_ctx_source`: `client` (la peticion lo traia), `fallback_assumed` (valor
    por defecto del proxy, no verificado contra tu instalacion) o `absent`.
-2. `reason`: `below_trigger`, `applied`, `no_gain`, `blocked_strict`,
-   `tool_protocol`, `non_text_content`, `client_disabled`, `invalid_json`,
-   `no_num_ctx`, `compaction_error`.
+2. `reason`: `below_trigger`, `compacted`, `no_gain`, `blocked_strict`,
+   `tool_protocol`, `non_text_content`, `unsupported_role`,
+   `unsupported_message_shape`, `empty_messages`, `no_messages`,
+   `client_disabled`, `invalid_json`, `no_num_ctx`, `invalid_num_ctx`,
+   `compaction_error`.
 3. `actions`: `offloaded`, `summarized_turns`, `dropped_turns`,
    `code_turns_kept`/`code_turns_dropped`, `user_turns_kept`/`user_turns_dropped`.
 4. `verification`: `score`, `fact_retention`, `facts_lost`, `code_blocks_lost`,
