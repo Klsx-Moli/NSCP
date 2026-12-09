@@ -162,7 +162,9 @@ def test_caching_summarizer_survives_cache_errors():
 
 
 def test_concurrent_access_is_consistent(tmp_path):
-    cache = SummaryCache(str(tmp_path / "shared.db"), max_entries=50)
+    # Capacidad por encima del total de claves: aqui se mide consistencia entre
+    # hilos, no desalojo (el desalojo se prueba en test_lru_pruning_bounds_entries).
+    cache = SummaryCache(str(tmp_path / "shared.db"), max_entries=400)
     errors = []
 
     def worker(index):
@@ -181,6 +183,6 @@ def test_concurrent_access_is_consistent(tmp_path):
         thread.join(timeout=30)
     try:
         assert not errors
-        assert cache.size() <= 50
+        assert cache.size() == 150
     finally:
         cache.close()
