@@ -64,6 +64,8 @@ HOP_BY_HOP = frozenset({
     "te", "trailer", "trailers", "transfer-encoding", "upgrade", "host",
     "content-length",
 })
+# BaseHTTPRequestHandler ya emite Server y Date propios; no se duplican.
+_SKIP_UPSTREAM = HOP_BY_HOP | {"server", "date"}
 _LOOPBACK = frozenset({"127.0.0.1", "::1", "localhost"})
 
 
@@ -546,7 +548,7 @@ class CompactionProxy:
                     length = None
         handler.send_response(status)
         for name, value in upstream_headers:
-            if name.lower() in HOP_BY_HOP:
+            if name.lower() in _SKIP_UPSTREAM:
                 continue
             handler.send_header(name, value)
         for name, value in extra_headers.items():
