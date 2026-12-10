@@ -31,3 +31,11 @@ Ver `BRANCH_MAP.md`. `feature/context-compactor` (53 adelante) es trabajo humano
 ## Resumen ejecutivo
 
 `main` está rojo por una invocación de pruebas incompleta, no por un defecto de producto: la mitad de la suite no se ejecutaba en CI. El PR #2 corrige la invocación, hace portable la prueba dependiente de fuente y deja el lint a cero en su alcance. Riesgo GREEN: toca pruebas y CI, no código de producto. Siguiente acción: revisar el PR #2 y, después, decidir sobre `research/multiengine`, que lleva dos semanas sin PR.
+
+## Verificación en CI de esta rama
+
+| Workflow | Run | Resultado |
+|---|---|---|
+| CI | `48436655617` | **success** |
+
+Medido el 2026-12-10 sobre `agent/Klsx-Moli/NSCP/20261210/fase0-baseline`. No es una promesa: es el resultado del pipeline del repositorio sobre estos commits.
