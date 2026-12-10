@@ -12,4 +12,5 @@
 
 | # | Incógnita | Qué la resolvería |
 |---|---|---|
-| Q-01 | Por qué la recolección difiere en 337 casos entre las dos invocaciones | Comparar `pytest --collect-only -q` en ambos modos |
+| Q-01 | Por qué el workflow `Deploy web demo to GitHub Pages` (run `43741943634`) también está rojo: no se ha diagnosticado, solo se ha visto el estado | `gh run view 43741943634 -R Klxs-Moli/NSCP --log-failed` |
+| Q-02 | Qué queda fuera del perfil de lint actual (`--select E,F,W --ignore E501`): bugbear, bandit, imports y demás familias no se aplican | Añadir perfiles al `pyproject.toml` y medir cuántos hallazgos aparecen |
