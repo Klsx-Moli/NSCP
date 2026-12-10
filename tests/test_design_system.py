@@ -128,11 +128,30 @@ def test_typography_family_is_declared_and_available():
     family = get_theme("dark").typography.family
     assert "Inter" not in family
     assert "Noto Sans" not in family
+
+    generic = {"sans-serif", "serif", "monospace", "system-ui", "cursive", "fantasy"}
+    stack = [part.strip().strip('"').strip("'") for part in family.split(",") if part.strip()]
+    concrete = [name for name in stack if name.lower() not in generic]
+    assert concrete, "typography declares no concrete font family"
+    assert stack[-1].lower() in generic, (
+        "typography stack must end in a generic family so it always resolves"
+    )
+
     available = set(QFontDatabase.families())
     if not available:
         pytest.skip("Qt platform reports no fonts (offscreen/minimal)")
-    primary = family.split(",")[0].strip().strip('"')
-    assert primary in available, f"{primary!r} not in {sorted(available)[:10]}"
+
+    # Windows keeps the strict guarantee that the intended primary face exists;
+    # other platforms only need one member of the declared stack to be present,
+    # because the stack itself names their native fallbacks.
+    resolved = [name for name in concrete if name in available]
+    if sys.platform.startswith("win"):
+        assert stack[0] in available, f"{stack[0]!r} not in {sorted(available)[:10]}"
+    else:
+        assert resolved, (
+            f"none of the declared families {concrete} is installed; "
+            f"available sample: {sorted(available)[:10]}"
+        )
 
 
 # ── contrast ───────────────────────────────────────────────────────────────

@@ -61,9 +61,20 @@ class Shadow:
 class Typography:
     # Segoe UI Variable is present on Windows 10/11; it is the closest match to
     # the technical, neutral look of Linear/Raycast without bundling a font.
-    family: str = '"Segoe UI Variable Text", "Segoe UI", Tahoma, sans-serif'
-    display_family: str = '"Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", Tahoma, sans-serif'
-    mono_family: str = '"Cascadia Code", Consolas, "Courier New", monospace'
+    # The stack then degrades to fonts that ship with macOS (Helvetica Neue) and
+    # with mainstream Linux desktops (Ubuntu, DejaVu Sans) so the same tokens
+    # resolve to a real family on every supported platform instead of relying on
+    # Qt's implicit fallback.
+    family: str = (
+        '"Segoe UI Variable Text", "Segoe UI", Tahoma, "Helvetica Neue", Ubuntu, "DejaVu Sans", sans-serif'
+    )
+    display_family: str = (
+        '"Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", Tahoma, '
+        '"Helvetica Neue", Ubuntu, "DejaVu Sans", sans-serif'
+    )
+    mono_family: str = (
+        '"Cascadia Code", Consolas, "Courier New", Menlo, "DejaVu Sans Mono", monospace'
+    )
 
     display_size: int = 24
     display_weight: int = 600
