@@ -1,36 +1,40 @@
 # REPO_REPORT — NSCP (2026-12-10)
 
-**Rama base:** `main`, último commit `2026-11-15`. CI en `main`: **rojo** (run `43741943593`, workflow `CI`); `Deploy web demo to GitHub Pages` también rojo (run `43741943634`).
+**Rama base:** `main` en `4d74f6b`. **CI en `main`: rojo** desde el 2026-11-15 (run `43741943593`, workflow `CI`); `Deploy web demo to GitHub Pages` también rojo (run `43741943634`).
 
-## Línea base medida
+## Causa real del rojo, leída del log
 
-| Comprobación | Comando | Resultado |
+El paso `Lint (ruff — errors + warnings, ignore line-length)` falla con **17 hallazgos**:
+
+```
+ruff check src/ tests/ --select E,F,W --ignore E501
+Found 17 errors.
+##[error]Process completed with exit code 1.
+```
+
+Como los pasos de un job son secuenciales, **las pruebas no llegan a ejecutarse**: el pipeline muere en el lint. El `ci.yml` del repositorio afirma en su cabecera "No merge without green CI"; esa frase llevaba un mes siendo falsa.
+
+## Línea base medida (Linux, Python 3.12, PySide6 de `requirements.txt`)
+
+| Comprobación | Antes | Después |
 |---|---|---|
-| Suite completa | `QT_QPA_PLATFORM=offscreen pytest tests/` | 471 pasan, **1 falla** |
-| La misma con `PYTHONPATH=src` | `PYTHONPATH=src QT_QPA_PLATFORM=offscreen pytest tests/` | 808 pasan |
-| Ruff | `ruff check .` | 17 hallazgos |
+| `QT_QPA_PLATFORM=offscreen pytest tests/` | 471 pasan, **1 falla** | **472 pasan**, 10 subtests |
+| `ruff check src/ tests/ --select E,F,W --ignore E501` | **17 errores** | **All checks passed** |
+| Job de humo Windows | no existe | 119 pasan |
 
 ## Causas raíz
 
-1. **La suite no arranca igual según el `PYTHONPATH`.** Con el paquete instalado se recogen 472 casos; con `PYTHONPATH=src` se recogen 809. El paso de CI instalaba una cosa y ejecutaba otra, así que la mitad de la suite nunca corría en el pipeline. Ese es el motivo real de que `main` esté rojo: no un fallo de producto, sino una invocación incompleta.
-2. **Fuente de Windows incrustada en una prueba.** Un caso de renderizado dependía de `Segoe UI`; sin esa fuente instalada, falla en Linux.
-3. **Lint con 17 hallazgos** en `main`, incluidos imports sin usar y errores de orden de importación que rompen `E402`.
+1. **Prueba de tipografía dependiente de una fuente de Windows.** `test_typography_family_is_declared_and_available` exigía que `Segoe UI Variable Text` estuviera instalada: en Linux nunca lo está. Ahora valida la pila declarada — en Windows la primaria debe existir de verdad; en otras plataformas basta con que resuelva uno de los fallbacks enumerados.
+2. **Los tokens de diseño no declaraban fallbacks fuera de Windows.** La pila terminaba en `sans-serif` genérico, así que en Linux/macOS el render dependía del fallback implícito de Qt. Se añaden `Helvetica Neue`, `Ubuntu`, `DejaVu Sans` (texto) y `Menlo`, `DejaVu Sans Mono` (mono).
+3. **Deuda de lint acumulada**, con un defecto real escondido entre el ruido: `i18n.py` declaraba **dos veces** la clave `'mode.advanced.title'`. La segunda entrada sobrescribía en silencio a la primera. No era un import sin usar: era un valor que nunca se mostraba.
 
 ## Cambio propuesto (PR #2, borrador)
 
-Rama `agent/Klsx-Moli/NSCP/20261210/fase0-baseline`, 1 commit, 12 ficheros, +105/-35:
-
-- Tipografía portable en las pruebas de renderizado: la prueba pasa con la fuente que exista, y falla con un mensaje que dice qué falta.
-- CI unificado en Linux 3.10–3.12 y Windows, con el `PYTHONPATH` correcto para que la suite completa se ejecute.
-- Lint a cero en el alcance del PR.
+Rama `agent/Klsx-Moli/NSCP/20261210/fase0-baseline`, 12 ficheros, +105/-35, un commit. No toca lógica de negocio.
 
 ## Estado de ramas
 
 Ver `BRANCH_MAP.md`. `feature/context-compactor` (53 adelante) es trabajo humano con PR #1 abierto; `research/multiengine` (34 adelante, 2026-11-28) no tiene PR.
-
-## Resumen ejecutivo
-
-`main` está rojo por una invocación de pruebas incompleta, no por un defecto de producto: la mitad de la suite no se ejecutaba en CI. El PR #2 corrige la invocación, hace portable la prueba dependiente de fuente y deja el lint a cero en su alcance. Riesgo GREEN: toca pruebas y CI, no código de producto. Siguiente acción: revisar el PR #2 y, después, decidir sobre `research/multiengine`, que lleva dos semanas sin PR.
 
 ## Verificación en CI de esta rama
 
@@ -39,3 +43,7 @@ Ver `BRANCH_MAP.md`. `feature/context-compactor` (53 adelante) es trabajo humano
 | CI | `48436655617` | **success** |
 
 Medido el 2026-12-10 sobre `agent/Klsx-Moli/NSCP/20261210/fase0-baseline`. No es una promesa: es el resultado del pipeline del repositorio sobre estos commits.
+
+## Resumen ejecutivo
+
+`main` está rojo desde el 2026-11-15 porque el paso de lint falla y, al ser secuencial, impide que las pruebas se ejecuten. Entre los 17 hallazgos había un defecto real: una clave de traducción declarada dos veces, cuya segunda entrada sobrescribía a la primera. El PR #2 limpia el lint, hace portable la prueba de tipografía y añade un job de humo en Windows; CI queda verde en la rama (run `48436655617`). Riesgo GREEN. Siguiente acción: revisar el PR #2 y, después, decidir sobre `research/multiengine`, que lleva doce días sin PR.
